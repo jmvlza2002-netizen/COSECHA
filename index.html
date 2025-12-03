@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COSECHADORES - Gestión Agrícola</title>
+
+<!-- Chart.js para las gráficas -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=60');
+        background-size: cover;
+        background-attachment: fixed;
+        background-position: center;
+        color: white;
+    }
+
+    header {
+        background: rgba(0, 0, 0, 0.65);
+        padding: 15px;
+        text-align: center;
+        font-size: 26px;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+
+    nav {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 12px;
+    }
+
+    nav button {
+        padding: 12px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #10b981;
+        color: white;
+        cursor: pointer;
+        font-size: 15px;
+        transition: 0.3s;
+    }
+
+    nav button:hover {
+        background: #0f9f6d;
+    }
+
+    .section {
+        display: none;
+        padding: 25px;
+        background: rgba(0, 0, 0, 0.55);
+        margin: 25px;
+        border-radius: 12px;
+    }
+
+    input, select {
+        padding: 10px;
+        width: 90%;
+        margin-bottom: 12px;
+        border-radius: 6px;
+        border: none;
+    }
+
+    table {
+        width: 100%;
+        background: white;
+        color: black;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    th, td {
+        padding: 12px;
+        border-bottom: 1px solid #ccc;
+    }
+
+    th {
+        background: #10b981;
+        color: white;
+    }
+</style>
+</head>
+
+<body>
+
+<header>🌾 COSECHADORES – Sistema Integral de Gestión Agrícola</header>
+
+<nav>
+    <button onclick="showSection('trabajadores')">👷 Trabajadores</button>
+    <button onclick="showSection('inventario')">📦 Inventario</button>
+    <button onclick="showSection('parcelas')">🌱 Parcelas</button>
+    <button onclick="showSection('graficas')">📊 Gráficas</button>
+    <button onclick="window.location.href='https://jmvlza2002-netizen.github.io/Cosechadores11/'">➡ Ir al otro sitio</button>
+</nav>
+
+<!-- ================= TRABAJADORES ================== -->
+<section id="trabajadores" class="section">
+    <h2>Registro de Trabajadores</h2>
+
+    <input id="tNombre" placeholder="Nombre del trabajador">
+    <input id="tPuesto" placeholder="Puesto o área">
+    <input id="tTelefono" placeholder="Teléfono">
+
+    <button onclick="agregarTrabajador()">Registrar</button>
+
+    <h3>Lista de Trabajadores</h3>
+    <table>
+        <thead>
+            <tr><th>Nombre</th><th>Puesto</th><th>Teléfono</th></tr>
+        </thead>
+        <tbody id="tablaTrabajadores"></tbody>
+    </table>
+</section>
+
+<!-- ================= INVENTARIO ================= -->
+<section id="inventario" class="section">
+    <h2>Inventario Agrícola</h2>
+
+    <input id="iNombre" placeholder="Nombre del insumo">
+    <input id="iCantidad" placeholder="Cantidad">
+    <input id="iCategoria" placeholder="Categoría (fertilizante, semilla, etc.)">
+
+    <button onclick="agregarInventario()">Agregar al inventario</button>
+
+    <h3>Lista del Inventario</h3>
+    <table>
+        <thead>
+            <tr><th>Nombre</th><th>Cantidad</th><th>Categoría</th></tr>
+        </thead>
+        <tbody id="tablaInventario"></tbody>
+    </table>
+</section>
+
+<!-- ================= PARCELAS ================= -->
+<section id="parcelas" class="section">
+    <h2>Control de Parcelas</h2>
+
+    <input id="pNombre" placeholder="Nombre de la parcela">
+    <input id="pCultivo" placeholder="Tipo de cultivo">
+    <input id="pEstado" placeholder="Estado (en crecimiento, listo, sembrando)">
+
+    <button onclick="agregarParcela()">Registrar Parcela</button>
+
+    <h3>Parcelas Registradas</h3>
+    <table>
+        <thead>
+            <tr><th>Parcela</th><th>Cultivo</th><th>Estado</th></tr>
+        </thead>
+        <tbody id="tablaParcelas"></tbody>
+    </table>
+</section>
+
+<!-- ================= GRÁFICAS ================= -->
+<section id="graficas" class="section">
+    <h2>Estadísticas Generales</h2>
+
+    <canvas id="graficaInventario" height="120"></canvas>
+    <canvas id="graficaParcelas" height="120" style="margin-top:20px;"></canvas>
+</section>
+
+<script>
+// ===================== MOSTRAR SECCIONES =====================
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+}
+
+// ===================== TRABAJADORES =====================
+let trabajadores = [];
+
+function agregarTrabajador() {
+    let nombre = document.getElementById("tNombre").value;
+    let puesto = document.getElementById("tPuesto").value;
+    let tel = document.getElementById("tTelefono").value;
+
+    if (!nombre || !puesto || !tel) return alert("Completa todos los campos");
+
+    trabajadores.push({ nombre, puesto, tel });
+    actualizarTablaTrabajadores();
+}
+
+function actualizarTablaTrabajadores() {
+    let tabla = document.getElementById("tablaTrabajadores");
+    tabla.innerHTML = "";
+    trabajadores.forEach(t => {
+        tabla.innerHTML += `<tr><td>${t.nombre}</td><td>${t.puesto}</td><td>${t.tel}</td></tr>`;
+    });
+}
+
+// ===================== INVENTARIO =====================
+let inventario = [];
+
+function agregarInventario() {
+    let nombre = document.getElementById("iNombre").value;
+    let cantidad = document.getElementById("iCantidad").value;
+    let cat = document.getElementById("iCategoria").value;
+
+    if (!nombre || !cantidad || !cat) return alert("Completa todos los campos");
+
+    inventario.push({ nombre, cantidad, cat });
+    actualizarTablaInventario();
+    actualizarGraficas();
+}
+
+function actualizarTablaInventario() {
+    let tabla = document.getElementById("tablaInventario");
+    tabla.innerHTML = "";
+    inventario.forEach(i => {
+        tabla.innerHTML += `<tr><td>${i.nombre}</td><td>${i.cantidad}</td><td>${i.cat}</td></tr>`;
+    });
+}
+
+// ===================== PARCELAS =====================
+let parcelas = [];
+
+function agregarParcela() {
+    let nombre = document.getElementById("pNombre").value;
+    let cultivo = document.getElementById("pCultivo").value;
+    let estado = document.getElementById("pEstado").value;
+
+    if (!nombre || !cultivo || !estado) return alert("Completa todos los campos");
+
+    parcelas.push({ nombre, cultivo, estado });
+    actualizarTablaParcelas();
+    actualizarGraficas();
+}
+
+function actualizarTablaParcelas() {
+    let tabla = document.getElementById("tablaParcelas");
+    tabla.innerHTML = "";
+    parcelas.forEach(p => {
+        tabla.innerHTML += `<tr><td>${p.nombre}</td><td>${p.cultivo}</td><td>${p.estado}</td></tr>`;
+    });
+}
+
+// ===================== GRÁFICAS =====================
+let graf1, graf2;
+
+function actualizarGraficas() {
+    let ctx1 = document.getElementById("graficaInventario");
+
+    if (graf1) graf1.destroy();
+
+    graf1 = new Chart(ctx1, {
+        type: "bar",
+        data: {
+            labels: inventario.map(i => i.nombre),
+            datasets: [{
+                label: "Cantidad",
+                data: inventario.map(i => i.cantidad)
+            }]
+        }
+    });
+
+    let ctx2 = document.getElementById("graficaParcelas");
+
+    if (graf2) graf2.destroy();
+
+    graf2 = new Chart(ctx2, {
+        type: "pie",
+        data: {
+            labels: parcelas.map(p => p.cultivo),
+            datasets: [{
+                data: parcelas.map(p => 1)
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
